@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Recent Predictions</title>
+  <style>
+    body { 
+      font-family: Arial, sans-serif; 
+      background-color: #f4f6f8; 
+      margin: 0; 
+      padding: 20px; 
+    }
+    h1 { 
+      text-align: center; 
+      color: #1d740b; 
+    }
+    table { 
+      width: 100%; 
+      border-collapse: collapse; 
+      margin-top: 20px; 
+      background: white; 
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    th, td { 
+      border: 1px solid #ddd; 
+      padding: 10px; 
+      text-align: center; 
+    }
+    th { 
+      background: #205c13; 
+      color: white; 
+    }
+    tr:nth-child(even) { 
+      background: #f9f9f9; 
+    }
+    .btn-home { 
+      display: inline-block; 
+      margin-top: 20px; 
+      text-decoration: none; 
+      background: #338607; 
+      color: white; 
+      padding: 10px 20px; 
+      border-radius: 6px; 
+      font-weight: 600; 
+      transition: background-color 0.3s ease;
+    }
+    .btn-home:hover {
+      background: #2a6f06;
+    }
+  </style>
+</head>
+<body>
+  <h1>Recent Predictions</h1>
+  <table id="records-table">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Soil pH</th>
+        <th>Rainfall</th>
+        <th>Temperature</th>
+        <th>Area</th>
+        <th>Main Crop</th>
+        <th>Cover Crop</th>
+        <th>Time</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+  <div style="text-align:center;">
+    <a href="/" class="btn-home">Back to Home</a>
+  </div>
+
+  <script>
+    async function loadRecords() {
+      try {
+        const res = await fetch("/api/records");
+        const data = await res.json();
+        const tbody = document.querySelector("#records-table tbody");
+        tbody.innerHTML = "";
+
+        data.records.forEach(r => {
+          const row = `<tr>
+            <td>${r.id}</td>
+            <td>${r.soil_ph}</td>
+            <td>${r.rainfall}</td>
+            <td>${r.temperature}</td>
+            <td>${r.area}</td>
+            <td>${r.main_crop}</td>
+            <td>${r.cover_crop}</td>
+            <td>${r.created_at}</td>
+            <td>
+              <form action="/delete/{{ p.id }}" method="POST" style="display:inline;">
+                <button type="submit" onclick="return confirm('Delete this record?')">🗑 Delete</button>
+              </form>
+            </td>
+            </tr>`;
+          tbody.innerHTML += row;
+        });
+      } catch(err) {
+        console.error("Failed to load records", err);
+      }
+    }
+
+    loadRecords();
+  </script>
+</body>
+</html>
